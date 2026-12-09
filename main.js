@@ -1,6 +1,7 @@
 const WIKI = 'https://en.wikipedia.org';
 const COMMONS = 'https://commons.wikimedia.org';
 const DISPLAY_MS = 3000;
+const STARTER_WAIT_MS = 900;
 const FADE_MS = 550;
 const slides = document.querySelector('#slides');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -181,6 +182,7 @@ function makeSlide(card, image) {
 const HISTORY_LIMIT = 500;
 const REPLAY_LIMIT = 64;
 const featuredByTitle = new Map(featuredCards.map((card) => [card.title, card]));
+const startupCard = featuredByTitle.get('Bus stop');
 const titleKey = (title) => title.replaceAll('_', ' ').trim().toLowerCase();
 const photoKey = (card) => decodeURIComponent(new URL(card.source).pathname.split('/File:').at(-1))
   .replaceAll('_', ' ').toLowerCase();
@@ -278,6 +280,7 @@ function fillQueue() {
       if (titlesShown.has(slide.title) || photosShown.has(slide.photo) ||
         ready.some(({ title, photo }) => title === slide.title || photo === slide.photo)) return;
       ready.push(slide);
+      if (!activeSlide) advance();
     });
   }
 }
@@ -296,13 +299,17 @@ function recordSlide({ title, photo, card, theme }) {
 }
 
 async function replayCard() {
+  const current = activeSlide;
   const buffered = [...replay.values()];
-  const featured = featuredCards.map((card) => ({ card, title: titleKey(card.title), photo: photoKey(card) }));
+  const starters = current ? featuredCards : [startupCard, ...featuredCards.filter((card) => card !== startupCard)];
+  const featured = starters.map((card) => ({ card, title: titleKey(card.title), photo: photoKey(card) }));
   for (const slide of [...buffered, ...featured]) {
     if (slide.title === lastTitle || slide.photo === lastPhoto) continue;
     try {
       const element = makeSlide(slide.card, await loadImage(slide.card));
-      if (ready.length === 0 && !document.hidden && !slides.matches(':focus-within')) show({ ...slide, element });
+      if (activeSlide === current && ready.length === 0 && !document.hidden && !slides.matches(':focus-within')) {
+        show({ ...slide, element });
+      }
       return;
     } catch {
       // Another cached or starter photo may still be available.
@@ -349,7 +356,8 @@ function advance() {
       freshWaitStarted ??= now;
       const noSources = discovery.exhausted && !discoverPending && !pending &&
         !pins.length && !seedDeck.length && !discoveryDeck.length;
-      if (!replayPending && (noSources || now - freshWaitStarted >= 12500)) {
+      const wait = activeSlide ? 12500 : STARTER_WAIT_MS;
+      if (!replayPending && (noSources || now - freshWaitStarted >= wait)) {
         freshWaitStarted = now;
         replayPending = true;
         void replayCard().finally(() => { replayPending = false; });
@@ -413,6 +421,7 @@ document.addEventListener('click', resumeMusicOnInteraction);
 document.addEventListener('keydown', resumeMusicOnInteraction);
 syncMusicButton();
 if (musicEnabled) void playMusic();
+fillQueue();
 
 const translations = [
   ['en', 'Loading'], ['fr', 'Chargement'], ['es', 'Cargando'], ['ja', '読み込み中'],
@@ -462,6 +471,5 @@ night.addEventListener('click', () => {
 });
 setNight(preference('earth-night') === 'on');
 
-fillQueue();
 refillDiscovery();
 setInterval(advance, 125);

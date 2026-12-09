@@ -7,6 +7,9 @@
   <meta name="description" content="An endless loading screen full of little wonders from Wikipedia.">
   <title>Earth Loading</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ctext y='32' font-size='34'%3E🌍%3C/text%3E%3C/svg%3E">
+  <link rel="preload" as="image" href="./assets/bus-stop.jpg" fetchpriority="high">
+  <link rel="preconnect" href="https://en.wikipedia.org" crossorigin>
+  <link rel="preconnect" href="https://thumb.wikimedia.org">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./cards.js"></script>
   <script defer src="./discovery.js"></script>
@@ -17,9 +20,12 @@
       window.va = window.va || function () {
         (window.vaq = window.vaq || []).push(arguments);
       };
-      const analytics = document.createElement('script');
-      analytics.src = '/_vercel/insights/script.js';
-      document.head.append(analytics);
+      document.addEventListener('DOMContentLoaded', () => {
+        const analytics = document.createElement('script');
+        analytics.src = '/_vercel/insights/script.js';
+        analytics.fetchPriority = 'low';
+        document.head.append(analytics);
+      }, { once: true });
     }
   </script>
 </head>

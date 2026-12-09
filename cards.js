@@ -202,7 +202,7 @@ const opening = {
 const featuredCards = [
   ['Classroom', 'Rows of desks in a Japanese classroom.', '8/89', 'Classroom2.jpg', 'Darklanlan · CC0 1.0', [['desks', 'Desk'], ['classroom', 'Classroom']]],
   ['Clothes line', 'Clothes drying on a rotary clothesline in Invercargill.', 'd/d1', 'Clothes_line.JPG', 'Evil Monkey · CC BY 2.5', [['Clothes', 'Clothing'], ['clothesline', 'Clothes line'], ['Invercargill', 'Invercargill']]],
-  ['Bus stop', 'View from a bus stop in Haukilahti, Espoo, Finland', '3/39', 'Bus_stop_on_Toppelundintie.jpg', undefined, [['Haukilahti', 'Haukilahti'], ['Espoo', 'Espoo']], 500],
+  ['Bus stop', 'View from a bus stop in Haukilahti, Espoo, Finland', '3/39', 'Bus_stop_on_Toppelundintie.jpg', 'JIP · CC BY-SA 4.0', [['Haukilahti', 'Haukilahti'], ['Espoo', 'Espoo']], 500, './assets/bus-stop.jpg'],
   opening,
   ['Red panda', 'Two cubs perched in a tree in Langtang National Park, Nepal', '8/80', 'Two_Red_Panda_Cubs_in_the_Tree_01.jpg'],
   ['Capybara', 'Yellow-headed caracara perching on a capybara', '8/8e', 'Yellow-headed_caracara_(Milvago_chimachima)_on_capybara_(Hydrochoerus_hydrochaeris).JPG'],
@@ -211,13 +211,14 @@ const featuredCards = [
   if (!Array.isArray(entry)) {
     return { ...entry, image: entry.image.replace('upload.wikimedia.org', 'thumb.wikimedia.org'), fallback: entry.image };
   }
-  const [title, caption, path, name, credit, captionLinks, imageWidth = captionLinks ? 960 : 500] = entry;
+  const [title, caption, path, name, credit, captionLinks, imageWidth = captionLinks ? 960 : 500, localPhoto] = entry;
   const encoded = encodeURIComponent(name);
-  const imagePath = '/wikipedia/commons/thumb/' + path + '/' + encoded + '/';
+  const imagePath = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/' + path + '/' + encoded + '/';
+  const thumbnail = imagePath + imageWidth + 'px-' + encoded;
   return {
     title, caption, credit, captionLinks,
-    image: 'https://thumb.wikimedia.org' + imagePath + (imageWidth + 'px-') + encoded,
-    fallback: 'https://thumb.wikimedia.org' + imagePath + (imageWidth === 960 ? '330px-' : '250px-') + encoded,
+    image: localPhoto ?? thumbnail,
+    fallback: localPhoto ? thumbnail : imagePath + (imageWidth === 960 ? '330px-' : '250px-') + encoded,
     source: 'https://commons.wikimedia.org/wiki/File:' + encoded,
   };
 });
