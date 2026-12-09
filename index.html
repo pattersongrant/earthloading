@@ -12,6 +12,16 @@
   <script defer src="./discovery.js"></script>
   <script defer src="./planet.js"></script>
   <script defer src="./main.js"></script>
+  <script>
+    if (window.location.protocol === 'https:') {
+      window.va = window.va || function () {
+        (window.vaq = window.vaq || []).push(arguments);
+      };
+      const analytics = document.createElement('script');
+      analytics.src = '/_vercel/insights/script.js';
+      document.head.append(analytics);
+    }
+  </script>
 </head>
 <body>
   <audio id="soundtrack" src="./assets/coloured-candles.mp3" preload="auto" loop></audio>
