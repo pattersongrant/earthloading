@@ -42,7 +42,7 @@ body {
 .slideshow {
   --space-for-loading: 180px;
   container-type: inline-size;
-  width: min(100%, 640px, max(300px, calc((100dvh - 218px) * 1.6)));
+  width: calc(min(100%, 640px, max(300px, (100dvh - 218px) * 1.6)) - var(--card-inset, 0px));
 }
 
 /* The cards share a fixed space above the loading indicator. */
@@ -278,35 +278,14 @@ body {
 .planet.dragging { cursor: grabbing; }
 .planet canvas { display: block; pointer-events: none; image-rendering: pixelated; }
 
-.grab-hint {
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: 21px;
-  height: 21px;
-  padding: 2px;
-  border: 1px solid var(--control-border);
-  border-radius: 50%;
-  background: var(--paper);
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.25;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.planet:is(:hover, :focus-visible) .grab-hint { opacity: 1; }
-@media (pointer: coarse) { .planet .grab-hint { opacity: 1; } }
-.planet.dragging .grab-hint { opacity: 0; }
 .loading-text { display: flex; align-items: baseline; min-width: 0; }
 #loading-word { overflow: hidden; text-overflow: ellipsis; }
 :lang(ja), :lang(zh), :lang(ko), :lang(hi), :lang(ar) { letter-spacing: 0; }
 
 @media (max-width: 600px) {
-  .loading { font-size: clamp(24px, 6vw, 38px); column-gap: 4px; }
-  .loading canvas { width: clamp(35px, 9vw, 43px); }
+  .slideshow { --card-inset: 22px; --space-for-loading: 190px; }
+  .loading { font-size: clamp(34px, 9vw, 46px); column-gap: 7px; }
+  .loading canvas { width: clamp(50px, 14vw, 64px); }
   #loading-word[data-long] { font-size: .78em; }
   .shooting-star { top: 9%; }
   .shooting-star-late { top: 16%; left: 47%; }
@@ -318,6 +297,12 @@ body {
   .slide img { max-height: 42dvh; }
   .loading { font-size: 29px; margin-block-start: 8px; }
   .loading canvas { width: 36px; }
+}
+
+@media (max-height: 440px) and (orientation: landscape) and (pointer: coarse) {
+  .slideshow { --card-inset: 18px; --space-for-loading: 140px; }
+  .loading { font-size: 35px; }
+  .loading canvas { width: 50px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
