@@ -182,10 +182,13 @@ function makeSlide(card, image) {
 const HISTORY_LIMIT = 500;
 const REPLAY_LIMIT = 64;
 const featuredByTitle = new Map(featuredCards.map((card) => [card.title, card]));
-const startupCard = featuredByTitle.get('Bus stop');
 const titleKey = (title) => title.replaceAll('_', ' ').trim().toLowerCase();
 const photoKey = (card) => decodeURIComponent(new URL(card.source).pathname.split('/File:').at(-1))
   .replaceAll('_', ' ').toLowerCase();
+const startupCard = featuredByTitle.get('Bus stop');
+const featuredForReplay = [startupCard, ...featuredCards.filter((card) => card !== startupCard)]
+  .map((card) => ({ card, title: titleKey(card.title), photo: photoKey(card) }));
+const localByPhoto = new Map(featuredForReplay.filter(({ card }) => card.localPhoto).map((slide) => [slide.photo, slide]));
 
 function readHistory() {
   try {
@@ -207,8 +210,6 @@ const discovery = createDiscovery(requestWiki, shuffle);
 const ready = [];
 const replay = new Map();
 let discoveryDeck = [];
-let lastTitle;
-let lastPhoto;
 let lastTheme;
 let activeSlide;
 let nextChange = 0;
@@ -220,6 +221,7 @@ let discoverAfter = 0;
 let discoveryFailures = 0;
 let freshWaitStarted;
 let replayPending = false;
+let replaying = false;
 let takeCount = 0;
 
 function refillDiscovery() {
@@ -301,14 +303,20 @@ function recordSlide({ title, photo, card, theme }) {
 async function replayCard() {
   const current = activeSlide;
   const buffered = [...replay.values()];
-  const starters = current ? featuredCards : [startupCard, ...featuredCards.filter((card) => card !== startupCard)];
-  const featured = starters.map((card) => ({ card, title: titleKey(card.title), photo: photoKey(card) }));
-  for (const slide of [...buffered, ...featured]) {
-    if (slide.title === lastTitle || slide.photo === lastPhoto) continue;
+  // Keep a two-card fallback from alternating while fresh photos load.
+  const recent = buffered.slice(-2);
+  const unusedLocal = [...localByPhoto.values()].filter(({ photo }) => !replay.has(photo));
+  const usedLocal = buffered.filter(({ photo }) => localByPhoto.has(photo));
+  const usedRemote = buffered.filter(({ photo }) => !localByPhoto.has(photo));
+  const unusedRemote = featuredForReplay.filter(({ card, photo }) => !card.localPhoto && !replay.has(photo));
+  const candidates = [...unusedLocal, ...usedLocal, ...usedRemote, ...unusedRemote];
+  for (const slide of candidates) {
+    if (recent.some(({ title, photo }) => slide.title === title || slide.photo === photo)) continue;
+    const card = localByPhoto.get(slide.photo)?.card ?? slide.card;
     try {
-      const element = makeSlide(slide.card, await loadImage(slide.card));
+      const element = makeSlide(card, await loadImage(card));
       if (activeSlide === current && ready.length === 0 && !document.hidden && !slides.matches(':focus-within')) {
-        show({ ...slide, element });
+        show({ ...slide, element }, true);
       }
       return;
     } catch {
@@ -317,13 +325,12 @@ async function replayCard() {
   }
 }
 
-function show(slide) {
+function show(slide, fallback = false) {
   const outgoing = activeSlide;
   const incoming = slide.element;
   slides.append(incoming);
   activeSlide = incoming;
-  lastTitle = slide.title;
-  lastPhoto = slide.photo;
+  replaying = fallback;
   lastTheme = slide.theme;
   freshWaitStarted = undefined;
   recordSlide(slide);
@@ -353,11 +360,11 @@ function advance() {
     if (ready.length) {
       show(ready.splice(differentTheme === -1 ? 0 : differentTheme, 1)[0]);
     } else {
-      freshWaitStarted ??= now;
       const noSources = discovery.exhausted && !discoverPending && !pending &&
         !pins.length && !seedDeck.length && !discoveryDeck.length;
       const wait = activeSlide ? 12500 : STARTER_WAIT_MS;
-      if (!replayPending && (noSources || now - freshWaitStarted >= wait)) {
+      freshWaitStarted ??= noSources || replaying ? now - wait : now;
+      if (!replayPending && now - freshWaitStarted >= wait) {
         freshWaitStarted = now;
         replayPending = true;
         void replayCard().finally(() => { replayPending = false; });

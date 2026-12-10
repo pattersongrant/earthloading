@@ -200,13 +200,13 @@ const opening = {
 };
 
 const featuredCards = [
-  ['Classroom', 'Rows of desks in a Japanese classroom.', '8/89', 'Classroom2.jpg', 'Darklanlan · CC0 1.0', [['desks', 'Desk'], ['classroom', 'Classroom']]],
-  ['Clothes line', 'Clothes drying on a rotary clothesline in Invercargill.', 'd/d1', 'Clothes_line.JPG', 'Evil Monkey · CC BY 2.5', [['Clothes', 'Clothing'], ['clothesline', 'Clothes line'], ['Invercargill', 'Invercargill']]],
+  ['Classroom', 'Rows of desks in a Japanese classroom.', '8/89', 'Classroom2.jpg', 'Darklanlan · CC0 1.0', [['desks', 'Desk'], ['classroom', 'Classroom']], 500, './assets/classroom.jpg'],
+  ['Clothes line', 'Clothes drying on a rotary clothesline in Invercargill.', 'd/d1', 'Clothes_line.JPG', 'Evil Monkey · CC BY 2.5', [['Clothes', 'Clothing'], ['clothesline', 'Clothes line'], ['Invercargill', 'Invercargill']], 500, './assets/clothes-line.jpg'],
   ['Bus stop', 'View from a bus stop in Haukilahti, Espoo, Finland', '3/39', 'Bus_stop_on_Toppelundintie.jpg', 'JIP · CC BY-SA 4.0', [['Haukilahti', 'Haukilahti'], ['Espoo', 'Espoo']], 500, './assets/bus-stop.jpg'],
   opening,
-  ['Red panda', 'Two cubs perched in a tree in Langtang National Park, Nepal', '8/80', 'Two_Red_Panda_Cubs_in_the_Tree_01.jpg'],
+  ['Red panda', 'Two cubs perched in a tree in Langtang National Park, Nepal', '8/80', 'Two_Red_Panda_Cubs_in_the_Tree_01.jpg', 'Ganga Raj Sunuwar, edit by UnpetitproleX · CC BY-SA 4.0', undefined, 500, './assets/red-panda.jpg'],
   ['Capybara', 'Yellow-headed caracara perching on a capybara', '8/8e', 'Yellow-headed_caracara_(Milvago_chimachima)_on_capybara_(Hydrochoerus_hydrochaeris).JPG'],
-  ['Japanese macaque', 'Macaques at a hot spring', '2/2f', 'Japanese_Macaque_Onsen_Day_2015.jpg'],
+  ['Japanese macaque', 'Macaques at a hot spring', '2/2f', 'Japanese_Macaque_Onsen_Day_2015.jpg', 'azkin · CC BY 2.0', undefined, 500, './assets/japanese-macaque.jpg'],
 ].map((entry) => {
   if (!Array.isArray(entry)) {
     return { ...entry, image: entry.image.replace('upload.wikimedia.org', 'thumb.wikimedia.org'), fallback: entry.image };
@@ -216,7 +216,7 @@ const featuredCards = [
   const imagePath = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/' + path + '/' + encoded + '/';
   const thumbnail = imagePath + imageWidth + 'px-' + encoded;
   return {
-    title, caption, credit, captionLinks,
+    title, caption, credit, captionLinks, localPhoto,
     image: localPhoto ?? thumbnail,
     fallback: localPhoto ? thumbnail : imagePath + (imageWidth === 960 ? '330px-' : '250px-') + encoded,
     source: 'https://commons.wikimedia.org/wiki/File:' + encoded,
