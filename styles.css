@@ -279,7 +279,15 @@ body {
 .planet canvas { display: block; pointer-events: none; image-rendering: pixelated; }
 
 .loading-text { display: flex; align-items: baseline; min-width: 0; }
-#loading-word { overflow: hidden; text-overflow: ellipsis; }
+#loading-word {
+  /* Give italic glyphs room without increasing the height of the grid row. */
+  --glyph-room: .32em;
+  padding-block: var(--glyph-room);
+  margin-block: calc(-1 * var(--glyph-room));
+  padding-inline: .06em .18em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 :lang(ja), :lang(zh), :lang(ko), :lang(hi), :lang(ar) { letter-spacing: 0; }
 
 @media (max-width: 600px) {

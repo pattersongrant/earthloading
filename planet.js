@@ -48,14 +48,6 @@ function earthTexture() {
       const index = (y * MAP_W + x) * 4;
       const isLand = data.data[index + 1] > 115;
       const speckle = ((x * 997 ^ y * 239) & 15) - 7;
-      const northAfrica = x > 164 && x < 217 && y > 60 && y < 78;
-      const westAsia = x >= 217 && x < 248 && y > 58 && y < 70;
-      const australia = x > 298 && x < 330 && y > 109 && y < 120;
-      if (isLand && (northAfrica || westAsia || australia)) {
-        data.data[index] = 159;
-        data.data[index + 1] = 142;
-        data.data[index + 2] = 78;
-      }
       if (isLand && (y < 19 || y > 155)) {
         data.data.set([187, 218, 223], index);
       }
