@@ -65,8 +65,7 @@ function descriptiveCaption(text, title) {
   const caption = words(text);
   const subject = words(title.replace(/\s+\([^)]+\)$/, ''));
   const count = caption.split(' ').length;
-  return count >= 3 && count <= 20 && caption !== subject &&
-    (sceneWords.test(text) || actionWords.test(text));
+  return count >= 3 && count <= 20 && caption !== subject;
 }
 
 async function fetchFigure({ title, pageId, keywords }) {
@@ -82,9 +81,9 @@ async function fetchFigure({ title, pageId, keywords }) {
   const pattern = keywords ? new RegExp(keywords, 'i') : null;
   const candidates = [];
 
-  for (const figure of article.content.querySelectorAll('figure[typeof~="mw:File/Thumb"], figure[typeof~="mw:File/Frame"], .thumbinner')) {
-    const img = figure.querySelector('a.mw-file-description img, a.image img, figure a img');
-    const caption = figure.querySelector('figcaption, .thumbcaption');
+  for (const figure of article.content.querySelectorAll('figure, .thumbinner, .infobox-image, .gallerybox')) {
+    const img = figure.querySelector('a.mw-file-description img, a.image img, a[href*="/File:"] img');
+    const caption = figure.querySelector('figcaption, .thumbcaption, .infobox-caption, .gallerytext');
     const text = caption?.textContent.replace(/\[\d+\]/g, '').replace(/\s+/g, ' ').trim();
     const src = img?.getAttribute('src');
     if (!src || !descriptiveCaption(text, data.parse.title)) continue;
@@ -107,7 +106,7 @@ async function fetchFigure({ title, pageId, keywords }) {
     if (width < 150 || width / height < 1.15 || width / height > 2.35) continue;
     const hasWikiLink = caption.querySelector('a[href^="/wiki/"], a[href^="./"], a[href^="https://en.wikipedia.org/wiki/"]');
     const score = (pattern?.test(text) ? 4 : 0) + (hasWikiLink ? 3 : 0) +
-      (sceneWords.test(text) && actionWords.test(text) ? 3 : 0) + (width >= 220 ? 1 : 0);
+      (sceneWords.test(text) ? 1 : 0) + (actionWords.test(text) ? 2 : 0) + (width >= 220 ? 1 : 0);
     candidates.push({
       title: data.parse.title,
       caption,
@@ -271,18 +270,21 @@ function fillQueue() {
     const subject = nextSubject();
     if (!subject) return;
     pending++;
-    prepare(subject).catch(() => null).then((slide) => {
+    prepare(subject).finally(() => {
       pending--;
+    }).then((slide) => {
+      consecutiveFailures = 0;
       if (!slide) {
-        if (++consecutiveFailures >= 6) nextRequest = performance.now() + Math.min(12000, consecutiveFailures * 1000);
+        nextRequest = Math.max(nextRequest, performance.now() + 1500);
         return;
       }
 
-      consecutiveFailures = 0;
       if (titlesShown.has(slide.title) || photosShown.has(slide.photo) ||
         ready.some(({ title, photo }) => title === slide.title || photo === slide.photo)) return;
       ready.push(slide);
       if (!activeSlide) advance();
+    }, () => {
+      if (++consecutiveFailures >= 6) nextRequest = performance.now() + Math.min(12000, consecutiveFailures * 1000);
     });
   }
 }
