@@ -69,12 +69,13 @@ function descriptiveCaption(text, title) {
 }
 
 async function fetchFigure({ title, pageId, keywords }) {
+  if (hasInappropriateContent(title)) return null;
   const data = await requestWiki({
     action: 'parse',
     prop: 'text',
     ...(pageId ? { pageid: String(pageId) } : { page: title, redirects: '1' }),
   });
-  if (!data.parse?.text) return null;
+  if (!data.parse?.text || hasInappropriateContent(data.parse.title)) return null;
 
   const article = document.createElement('template');
   article.innerHTML = data.parse.text;
@@ -87,6 +88,7 @@ async function fetchFigure({ title, pageId, keywords }) {
     const text = caption?.textContent.replace(/\[\d+\]/g, '').replace(/\s+/g, ' ').trim();
     const src = img?.getAttribute('src');
     if (!src || !descriptiveCaption(text, data.parse.title)) continue;
+    if (hasInappropriateContent(text, src, img.getAttribute('alt'), img.getAttribute('srcset'))) continue;
     const url = new URL(src, WIKI);
     if (url.hostname !== 'upload.wikimedia.org' && url.hostname !== 'thumb.wikimedia.org') continue;
     if (!url.pathname.startsWith('/wikipedia/commons/')) continue;
@@ -95,6 +97,7 @@ async function fetchFigure({ title, pageId, keywords }) {
     const fileLink = img.closest('a');
     const fileHref = fileLink?.getAttribute('href');
     if (!fileHref) continue;
+    if (hasInappropriateContent(fileHref)) continue;
     const filePath = new URL(fileHref, WIKI + '/wiki/').pathname;
     const file = filePath.split('/wiki/File:')[1];
     if (!file) continue;

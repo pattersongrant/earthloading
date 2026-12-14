@@ -88,7 +88,7 @@ function createDiscovery(request, shuffle) {
       const pages = shuffle(result.query?.pages ?? []);
       if (source.depth === 0) {
         const children = pages.filter(({ ns, title }) => ns === 14 && typeof title === 'string' &&
-          !visited.has(title) && !/\b(?:lists?|stubs?|templates?|by (?:year|country|location)|culture|fiction|extinct|fossil)\b/i.test(title));
+          !visited.has(title) && !hasInappropriateContent(title) && !/\b(?:lists?|stubs?|templates?|by (?:year|country|location)|culture|fiction|extinct|fossil)\b/i.test(title));
         for (const { title } of children.slice(0, Math.min(5, 64 - subcategories))) {
           visited.add(title);
           sources.push({ category: title, keywords: source.keywords, depth: 1 });
@@ -98,6 +98,7 @@ function createDiscovery(request, shuffle) {
 
       return pages.filter(({ ns, title, thumbnail }) => {
         if (ns !== 0 || typeof title !== 'string' || !thumbnail?.source) return false;
+        if (hasInappropriateContent(title, thumbnail.source)) return false;
         if (!/\.jpe?g(?:\?|$)|\.png(?:\?|$)|\.webp(?:\?|$)/i.test(thumbnail.source) ||
           !thumbnail.source.includes('/wikipedia/commons/')) return false;
         return !/^(?:List of|Index of|Glossary of|History of)\b|\((?:disambiguation|surname)\)$/i.test(title);

@@ -4,6 +4,8 @@ An endless loading screen inspired by [this TikTok](https://www.tiktok.com/t/ZT5
 
 Open `index.html` in a browser, or serve the project directory with any static web host. There are no build steps or dependencies. A short starter rotation is backed by live Wikipedia category discovery. The site looks for captioned figures depicting everyday scenes, animals, plants, and natural sights. The selection rules favor captions that describe a scene or action and keep the original Wikipedia links. The image icon opens the file’s credits and license.
 
+Live discovery screens category and article titles, captions, image alt text, and filenames for sexual content, nudity, gore, and violence. This is a conservative text filter, not visual moderation: it can miss images with innocuous descriptions and exclude some harmless images.
+
 The site avoids repeating article titles or photo files during the session and remembers the last 500 cards across reloads when local storage is available. When fresh Wikipedia photos are unavailable, it rotates through bundled thumbnails while discovery continues in the background. The bundled photos are resized from these Wikimedia Commons files.
 
 | Photo | Credit | License |
